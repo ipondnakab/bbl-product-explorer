@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { FavoriteButton } from '@/src/features/favorites/components/FavoriteButton';
 import { SkeletonBlock } from '@/src/components/Skeleton';
 import { ProductImage } from '@/src/features/products/components/ProductImage';
 import { colors } from '@/src/theme';
@@ -7,7 +8,7 @@ import type { Product } from '@/src/types/product';
 
 export function ProductCardSkeleton() {
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, styles.body]}>
       <View style={styles.thumbnail}>
         <SkeletonBlock width="100%" height="100%" />
       </View>
@@ -28,41 +29,44 @@ type ProductCardProps = {
 
 export function ProductCard({ product, onPress }: ProductCardProps) {
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${product.title}, ${product.category}, $${product.price.toFixed(2)}`}
-      accessibilityHint="Opens product details"
-      onPress={onPress}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
-    >
-      <View style={styles.thumbnail}>
-        <ProductImage uri={product.image} title={product.title} />
+    <View style={styles.card}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${product.title}, ${product.category}, $${product.price.toFixed(2)}`}
+        accessibilityHint="Opens product details"
+        onPress={onPress}
+        style={({ pressed }) => [styles.body, pressed && styles.pressed]}
+      >
+        <View style={styles.thumbnail}>
+          <ProductImage uri={product.image} title={product.title} />
+        </View>
+        <View style={styles.info}>
+          <Text style={styles.category}>{product.category}</Text>
+          <Text style={styles.title} numberOfLines={3}>
+            {product.title}
+          </Text>
+          <Text style={styles.price}>${product.price.toFixed(2)}</Text>
+        </View>
+      </Pressable>
+      <View style={styles.favorite}>
+        <FavoriteButton compact product={product} />
       </View>
-      <View style={styles.info}>
-        <Text style={styles.category}>{product.category}</Text>
-        <Text style={styles.title} numberOfLines={3}>
-          {product.title}
-        </Text>
-        <Text style={styles.price}>${product.price.toFixed(2)}</Text>
-      </View>
-    </Pressable>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   pressed: { opacity: 0.7 },
+  favorite: { position: 'absolute', right: 3, bottom: 2 },
+  body: { flexDirection: 'row', alignItems: 'center', gap: 18, padding: 16 },
   card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 18,
     backgroundColor: colors.surface,
     borderRadius: 18,
-    padding: 16,
     borderWidth: 1,
     borderColor: colors.border,
   },
   thumbnail: { width: '29%', aspectRatio: 1 },
-  info: { flex: 1, gap: 6 },
+  info: { flex: 1, gap: 6, minHeight: 88, justifyContent: 'center' },
   category: {
     color: colors.muted,
     textTransform: 'uppercase',
@@ -71,5 +75,5 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
   title: { color: colors.text, fontSize: 16, lineHeight: 21, fontWeight: '600' },
-  price: { color: colors.primary, fontSize: 18, fontWeight: '700', marginTop: 3 },
+  price: { paddingRight: 36, color: colors.primary, fontSize: 18, fontWeight: '700', marginTop: 3 },
 });

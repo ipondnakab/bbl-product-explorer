@@ -3,6 +3,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Skeleton, SkeletonBlock } from '@/src/components/Skeleton';
+import { FavoriteButton } from '@/src/features/favorites/components/FavoriteButton';
+import { useFavoritesStore } from '@/src/features/favorites/store/useFavoritesStore';
 import { ProductImage } from '@/src/features/products/components/ProductImage';
 import { useProducts } from '@/src/features/products/hooks/useProducts';
 import type { RootStackParams } from '@/src/navigation/types';
@@ -14,9 +16,11 @@ type Props = {
 
 export function ProductDetailScreen({ route }: Props) {
   const { data, isPending, isError, refetch } = useProducts();
-  const product = data?.find((item) => item.id === route.params.productId);
+  const { productId } = route.params;
+  const saved = useFavoritesStore((state) => state.favorites[productId]);
+  const product = data?.find((item) => item.id === productId) ?? saved;
 
-  if (isPending) {
+  if (isPending && !product) {
     return (
       <SafeAreaView style={styles.screen} edges={['left', 'right', 'bottom']}>
         <Skeleton label="Loading product">
@@ -79,11 +83,20 @@ export function ProductDetailScreen({ route }: Props) {
           <Text style={styles.description}>{product.description}</Text>
         </View>
       </ScrollView>
+      <View style={styles.footer}>
+        <FavoriteButton product={product} />
+      </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  footer: {
+    paddingHorizontal: 24,
+    paddingVertical: 10,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+  },
   screen: { flex: 1, backgroundColor: colors.surface },
   content: { paddingHorizontal: 24, paddingBottom: 32, gap: 24 },
   image: { height: 270, padding: 16 },

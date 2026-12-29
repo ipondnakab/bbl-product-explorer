@@ -2,8 +2,10 @@ import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text } from 'react-native';
 
+import { FavoritesScreen } from '@/src/features/favorites/screens/FavoritesScreen';
+import { useFavoritesStore } from '@/src/features/favorites/store/useFavoritesStore';
 import { ProductsScreen } from '@/src/features/products/screens/ProductsScreen';
 import { ProductDetailScreen } from '@/src/features/products/screens/ProductDetailScreen';
 import { colors } from '@/src/theme';
@@ -12,20 +14,8 @@ import type { HomeTabParams, RootStackParams } from '@/src/navigation/types';
 const Stack = createNativeStackNavigator<RootStackParams>();
 const Tabs = createBottomTabNavigator<HomeTabParams>();
 
-function Placeholder({ title }: { title: string }) {
-  return (
-    <View style={styles.container}>
-      <Text style={styles.title}>{title}</Text>
-      <Text>Implement this screen as part of the assignment.</Text>
-    </View>
-  );
-}
-
-function FavoritesScreen() {
-  return <Placeholder title="Favorites" />;
-}
-
 function HomeTabs() {
+  const count = useFavoritesStore((state) => Object.keys(state.favorites).length);
   return (
     <Tabs.Navigator
       screenOptions={({ route }) => ({
@@ -40,7 +30,14 @@ function HomeTabs() {
       })}
     >
       <Tabs.Screen name="Products" component={ProductsScreen} />
-      <Tabs.Screen name="Favorites" component={FavoritesScreen} />
+      <Tabs.Screen
+        name="Favorites"
+        component={FavoritesScreen}
+        options={{
+          tabBarBadge: count || undefined,
+          tabBarBadgeStyle: { backgroundColor: colors.favorite, color: colors.surface },
+        }}
+      />
     </Tabs.Navigator>
   );
 }
@@ -65,8 +62,3 @@ export function RootNavigator() {
     </NavigationContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20, gap: 12 },
-  title: { fontSize: 24, fontWeight: 'bold' },
-});
