@@ -4,6 +4,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { ProductsScreen } from '@/src/features/products/screens/ProductsScreen';
+import { colors } from '@/src/theme';
 import type { HomeTabParams, RootStackParams } from '@/src/navigation/types';
 
 const Stack = createNativeStackNavigator<RootStackParams>();
@@ -18,10 +20,6 @@ function Placeholder({ title }: { title: string }) {
   );
 }
 
-function ProductsScreen() {
-  return <Placeholder title="Products" />;
-}
-
 function FavoritesScreen() {
   return <Placeholder title="Favorites" />;
 }
@@ -32,7 +30,18 @@ function ProductDetailScreen() {
 
 function HomeTabs() {
   return (
-    <Tabs.Navigator screenOptions={{ headerShown: false }}>
+    <Tabs.Navigator
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.muted,
+        tabBarIcon: ({ color, size }) => (
+          <Text style={{ color, fontSize: size, lineHeight: size + 2 }}>
+            {route.name === 'Products' ? '⊞' : '♡'}
+          </Text>
+        ),
+      })}
+    >
       <Tabs.Screen name="Products" component={ProductsScreen} />
       <Tabs.Screen name="Favorites" component={FavoritesScreen} />
     </Tabs.Navigator>
