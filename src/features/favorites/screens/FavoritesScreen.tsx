@@ -11,6 +11,7 @@ import { colors } from '@/src/theme';
 
 export function FavoritesScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParams>>();
+  const ready = useFavoritesStore((state) => state.ready);
   const favorites = useFavoritesStore((state) => state.favorites);
   const { data } = useProducts({ enabled: false });
   const products = Object.values(favorites)
@@ -34,13 +35,19 @@ export function FavoritesScreen() {
         )}
         contentContainerStyle={styles.list}
         ListEmptyComponent={
-          <View style={styles.empty}>
-            <Text accessible={false} style={styles.heart}>
-              ♡
-            </Text>
-            <Text style={styles.title}>No favorites yet</Text>
-            <Text style={styles.hint}>Tap the heart on a product to save it here.</Text>
-          </View>
+          ready ? (
+            <View style={styles.empty}>
+              <Text accessible={false} style={styles.heart}>
+                ♡
+              </Text>
+              <Text style={styles.title}>No favorites yet</Text>
+              <Text style={styles.hint}>Tap the heart on a product to save it here.</Text>
+            </View>
+          ) : (
+            <View style={styles.empty}>
+              <Text style={styles.hint}>Loading favorites…</Text>
+            </View>
+          )
         }
       />
     </SafeAreaView>

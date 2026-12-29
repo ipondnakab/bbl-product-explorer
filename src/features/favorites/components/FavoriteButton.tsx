@@ -7,16 +7,21 @@ import type { Product } from '@/src/types/product';
 type Props = { product: Product; compact?: boolean };
 
 export function FavoriteButton({ product, compact = false }: Props) {
+  const ready = useFavoritesStore((state) => state.ready);
   const saved = useFavoritesStore((state) => Boolean(state.favorites[product.id]));
   const toggleFavorite = useFavoritesStore((state) => state.toggleFavorite);
   const label = saved ? 'Remove from Favorites' : 'Add to Favorites';
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ selected: saved }}
+      disabled={!ready}
+      accessibilityState={{ selected: saved, disabled: !ready }}
       accessibilityLabel={compact ? `${label}: ${product.title}` : label}
       onPress={() => toggleFavorite(product)}
-      style={({ pressed }) => [compact ? styles.compact : styles.full, pressed && styles.pressed]}
+      style={({ pressed }) => [
+        compact ? styles.compact : styles.full,
+        (pressed || !ready) && styles.pressed,
+      ]}
     >
       <Text style={[styles.icon, compact && { color: saved ? colors.favorite : colors.muted }]}>
         {saved ? '♥' : '♡'}
