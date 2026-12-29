@@ -20,6 +20,7 @@ function HomeTabs() {
     <Tabs.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
+        tabBarStyle: { borderTopWidth: 0, backgroundColor: colors.surface },
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.muted,
         tabBarIcon: ({ color, size }) => (
@@ -57,6 +58,7 @@ export function RootNavigator() {
           component={ProductDetailScreen}
           options={{
             title: 'Product Detail',
+            headerStyle: { backgroundColor: colors.background },
             headerBackButtonDisplayMode: 'minimal',
             headerTintColor: colors.primary,
             headerTitleStyle: { color: colors.text },
