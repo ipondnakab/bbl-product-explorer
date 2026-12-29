@@ -1,51 +1,45 @@
-# React Native Product Explorer Starter
+# Product Explorer
 
-A reusable TypeScript + Expo starter for building a product explorer app with React Navigation.
-
-## Use this template
-
-1. Click **Use this template** on GitHub.
-2. Create a new repository from the `main` branch.
-3. Clone the generated repository.
-4. Update the app name, Expo slug, and Android package in `app.json`.
-5. Follow the setup steps below.
-
-## Included
-
-- Expo SDK 57, React Native 0.86.3, and React 19.2.3
-- Stack and bottom-tab navigation with placeholder screens
-- A `Product` TypeScript type
-- Jest + jest-expo configuration and a starter smoke test
-- AsyncStorage dependency
-- A committed npm lockfile for reproducible installs
-
-**Not included:** API fetching, product UI, favorites logic, persistence logic, error handling, or assignment-specific tests.
+This Expo project currently has placeholder screens for Products, Favorites, and Product Detail.
 
 ## Setup
 
-Use a compatible Node.js LTS version and npm, plus a supported emulator or device.
+Use Node.js 24 LTS (24.3.0 or later), Yarn Classic 1.22.22, and an iOS simulator or Android emulator.
 
 ```bash
-npm ci
-npx expo install --check
-npm run typecheck
-npm test
-npm start
+yarn install --frozen-lockfile
+yarn expo install --check
+yarn start
 ```
 
-If `expo install --check` reports version mismatches, run `npx expo install --fix`, then repeat the checks and commit the updated lockfile.
+Press `i` for iOS or `a` for Android in the Expo terminal. You can also run `yarn ios` or `yarn android` directly.
 
-## Starter structure
+## Optional API configuration
 
-- `App.tsx` contains the navigator and placeholder screens.
-- `src/types/product.ts` contains the starter product type.
-- `__tests__/starter.test.ts` contains the Jest smoke test.
-- `app.json` contains the Expo app configuration.
+The app defaults to `https://fakestoreapi.com/products`. To try another compatible API, run `cp .env.example .env.local`, edit `EXPO_PUBLIC_API_URL`, and reload the app. Set the base URL only. The client appends `/products`.
 
-## Customization
+Expo embeds public variables in the app bundle. Keep credentials out of them. Git ignores local environment files and includes `.env.example`.
 
-- The `ProductDetail` route is registered but has no navigation entry point.
-- Replace the placeholder screens and wire navigation as needed.
-- Mock network calls in tests instead of relying on the live Fake Store API.
-- You may reorganize the project as needed.
-- Do not commit secrets or credentials.
+## Development
+
+```bash
+yarn typecheck
+yarn test
+yarn lint
+yarn format
+yarn format:check
+```
+
+Oxlint checks TypeScript, React hooks, and Jest tests. Run `yarn lint:fix` to apply automatic fixes. Oxfmt formats supported files with `yarn format`. Use `yarn format:check` to check formatting without writing changes.
+
+## Project structure
+
+The `@/` alias starts at the repository root. For example, `import { API_BASE_URL } from '@/src/config/api'` resolves to `src/config/api.ts`. Expo and TypeScript read the mapping from `tsconfig.json`, and Jest uses `moduleNameMapper` in `package.json`.
+
+- `App.tsx` wraps the navigator in the TanStack Query provider.
+- `src/navigation/` contains the native stack, bottom tabs, and route types. Product Detail accepts a numeric `productId`.
+- `src/providers/QueryProvider.tsx` creates one query client per mounted app.
+- `src/types/product.ts` defines the product data returned by Fake Store API.
+- `__tests__/starter.test.ts` checks the Jest setup.
+
+Product fetching, detail navigation from the list, and favorites are still pending.
