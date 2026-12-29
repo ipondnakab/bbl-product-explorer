@@ -1,12 +1,40 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { SkeletonBlock } from '@/src/components/Skeleton';
+import { ProductImage } from '@/src/features/products/components/ProductImage';
 import { colors } from '@/src/theme';
 import type { Product } from '@/src/types/product';
-import { ProductImage } from '@/src/features/products/components/ProductImage';
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCardSkeleton() {
   return (
     <View style={styles.card}>
+      <View style={styles.thumbnail}>
+        <SkeletonBlock width="100%" height="100%" />
+      </View>
+      <View style={styles.info}>
+        <SkeletonBlock width="50%" height={11} />
+        <SkeletonBlock width="95%" height={16} />
+        <SkeletonBlock width="75%" height={16} />
+        <SkeletonBlock width="35%" height={19} />
+      </View>
+    </View>
+  );
+}
+
+type ProductCardProps = {
+  product: Product;
+  onPress: () => void;
+};
+
+export function ProductCard({ product, onPress }: ProductCardProps) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${product.title}, ${product.category}, $${product.price.toFixed(2)}`}
+      accessibilityHint="Opens product details"
+      onPress={onPress}
+      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+    >
       <View style={styles.thumbnail}>
         <ProductImage uri={product.image} title={product.title} />
       </View>
@@ -17,11 +45,12 @@ export function ProductCard({ product }: { product: Product }) {
         </Text>
         <Text style={styles.price}>${product.price.toFixed(2)}</Text>
       </View>
-    </View>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  pressed: { opacity: 0.7 },
   card: {
     flexDirection: 'row',
     alignItems: 'center',

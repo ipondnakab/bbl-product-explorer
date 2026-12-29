@@ -5,6 +5,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { ProductsScreen } from '@/src/features/products/screens/ProductsScreen';
+import { ProductDetailScreen } from '@/src/features/products/screens/ProductDetailScreen';
 import { colors } from '@/src/theme';
 import type { HomeTabParams, RootStackParams } from '@/src/navigation/types';
 
@@ -22,10 +23,6 @@ function Placeholder({ title }: { title: string }) {
 
 function FavoritesScreen() {
   return <Placeholder title="Favorites" />;
-}
-
-function ProductDetailScreen() {
-  return <Placeholder title="Product Detail" />;
 }
 
 function HomeTabs() {
@@ -56,7 +53,13 @@ export function RootNavigator() {
         <Stack.Screen
           name="ProductDetail"
           component={ProductDetailScreen}
-          options={{ title: 'Product Detail' }}
+          options={{
+            title: 'Product Detail',
+            headerBackButtonDisplayMode: 'minimal',
+            headerTintColor: colors.primary,
+            headerTitleStyle: { color: colors.text },
+            headerShadowVisible: false,
+          }}
         />
       </Stack.Navigator>
     </NavigationContainer>

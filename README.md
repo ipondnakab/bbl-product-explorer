@@ -42,4 +42,4 @@ The `@/` alias starts at the repository root. For example, `import { API_BASE_UR
 - `src/types/product.ts` defines the product data returned by Fake Store API.
 - `__tests__/starter.test.ts` checks the Jest setup.
 
-The Products tab supports pull-to-refresh and retry. Product detail navigation and favorites are still pending.
+Tap a product to view its details. The detail screen looks up the selected ID in the shared products query. Returning to the Products tab preserves the scroll position. Favorites are still pending.

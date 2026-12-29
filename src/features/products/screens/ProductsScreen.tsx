@@ -1,11 +1,16 @@
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors } from '@/src/theme';
-import { ProductCard } from '@/src/features/products/components/ProductCard';
+import type { RootStackParams } from '@/src/navigation/types';
+import { Skeleton } from '@/src/components/Skeleton';
+import { ProductCard, ProductCardSkeleton } from '@/src/features/products/components/ProductCard';
 import { useProducts } from '@/src/features/products/hooks/useProducts';
 
 export function ProductsScreen() {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParams>>();
   const { data, isPending, isError, isRefetching, refetch } = useProducts();
   const refresh = () => void refetch();
 
@@ -22,13 +27,13 @@ export function ProductsScreen() {
         )}
       </View>
       {isPending ? (
-        <View style={styles.center}>
-          <ActivityIndicator
-            accessibilityLabel="Loading products"
-            size="large"
-            color={colors.primary}
-          />
-        </View>
+        <Skeleton label="Loading products">
+          <View style={styles.list}>
+            {Array.from({ length: 8 }, (_, index) => (
+              <ProductCardSkeleton key={index} />
+            ))}
+          </View>
+        </Skeleton>
       ) : isError && !data ? (
         <View style={styles.center}>
           <Text accessibilityRole="alert" style={styles.message}>
@@ -49,7 +54,12 @@ export function ProductsScreen() {
             accessibilityLabel="Product list"
             data={data}
             keyExtractor={(item) => String(item.id)}
-            renderItem={({ item }) => <ProductCard product={item} />}
+            renderItem={({ item }) => (
+              <ProductCard
+                product={item}
+                onPress={() => navigation.navigate('ProductDetail', { productId: item.id })}
+              />
+            )}
             refreshing={isRefetching}
             onRefresh={refresh}
             contentContainerStyle={styles.list}

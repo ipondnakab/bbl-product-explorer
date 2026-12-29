@@ -1,8 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { fetchProducts } from '@/src/features/products/api/productsApi';
-import { ProductsScreen } from '@/src/features/products/screens/ProductsScreen';
-import { QueryProvider } from '@/src/providers/QueryProvider';
+import App from '@/App';
 
 jest.mock('@/src/features/products/api/productsApi');
 
@@ -27,9 +26,10 @@ afterEach(() => {
 
 it('shows loading, products and a fallback for broken images', async () => {
   request.mockResolvedValue([bag, { ...bag, id: 2, title: 'Cap', price: 10 }]);
-  render(<ProductsScreen />, { wrapper: QueryProvider });
-  expect(screen.getByLabelText('Loading products')).toBeOnTheScreen();
+  render(<App />);
+  expect(screen.getByRole('progressbar', { name: 'Loading products', busy: true })).toBeVisible();
   expect(await screen.findByText(bag.title)).toBeOnTheScreen();
+  expect(screen.queryByLabelText('Loading products')).toBeNull();
   expect(screen.getByText('$24.50')).toBeOnTheScreen();
   expect(screen.getByText('Cap')).toBeOnTheScreen();
   fireEvent(screen.getByLabelText(bag.title), 'error');
@@ -38,7 +38,7 @@ it('shows loading, products and a fallback for broken images', async () => {
 
 it('retries after a failed request and shows an empty catalog', async () => {
   request.mockRejectedValueOnce(new Error('Offline')).mockResolvedValueOnce([]);
-  render(<ProductsScreen />, { wrapper: QueryProvider });
+  render(<App />);
   expect(await screen.findByText('Couldn’t load products.')).toBeOnTheScreen();
   fireEvent.press(screen.getByRole('button', { name: 'Retry' }));
   expect(await screen.findByText('No products available.')).toBeOnTheScreen();
@@ -50,12 +50,34 @@ it('preserves products on refresh failure and updates them after recovery', asyn
     .mockResolvedValueOnce([bag])
     .mockRejectedValueOnce(new Error('Offline'))
     .mockResolvedValueOnce([{ ...bag, price: 18 }]);
-  render(<ProductsScreen />, { wrapper: QueryProvider });
+  render(<App />);
   expect(await screen.findByText('$24.50')).toBeOnTheScreen();
   fireEvent(screen.getByLabelText('Product list'), 'refresh');
+  expect(screen.queryByLabelText('Loading products')).toBeNull();
+  expect(screen.getByText('$24.50')).toBeVisible();
   expect(await screen.findByText(/Couldn’t refresh/)).toBeOnTheScreen();
   expect(screen.getByText('$24.50')).toBeOnTheScreen();
   fireEvent(screen.getByLabelText('Product list'), 'refresh');
   expect(await screen.findByText('$18.00')).toBeOnTheScreen();
   expect(screen.queryByText(/Couldn’t refresh/)).toBeNull();
+});
+
+it('opens the selected product from the cached list without a second request', async () => {
+  const cap = {
+    ...bag,
+    id: 42,
+    title: 'Cap',
+    price: 10,
+    description: 'An adjustable cap.',
+    image: 'https://example.com/cap.jpg',
+  };
+  request.mockResolvedValue([bag, cap]);
+  render(<App />);
+  fireEvent.press(await screen.findByText(cap.title));
+  expect(await screen.findByText(cap.description)).toBeVisible();
+  expect(screen.getByRole('header', { name: cap.title })).toBeVisible();
+  expect(screen.getByText('$10.00')).toBeVisible();
+  expect(screen.getByText(cap.category)).toBeVisible();
+  expect(screen.getByLabelText(cap.title)).toHaveProp('source', { uri: cap.image });
+  expect(request).toHaveBeenCalledTimes(1);
 });
