@@ -1,14 +1,15 @@
 import type { RouteProp } from '@react-navigation/native';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ScreenState } from '@/src/components/ScreenState';
 import { Skeleton, SkeletonBlock } from '@/src/components/Skeleton';
 import { FavoriteButton } from '@/src/features/favorites/components/FavoriteButton';
 import { useFavoritesStore } from '@/src/features/favorites/store/useFavoritesStore';
 import { ProductImage } from '@/src/features/products/components/ProductImage';
 import { useProducts } from '@/src/features/products/hooks/useProducts';
 import type { RootStackParams } from '@/src/navigation/types';
-import { colors } from '@/src/theme';
+import { colors, spacing, typography } from '@/src/theme';
 
 type Props = {
   route: RouteProp<RootStackParams, 'ProductDetail'>;
@@ -48,18 +49,14 @@ export function ProductDetailScreen({ route }: Props) {
 
   if (!product) {
     return (
-      <View style={styles.center}>
-        <Text accessibilityRole="alert" style={styles.section}>
-          {isError ? 'Couldn’t load this product.' : 'Product unavailable'}
-        </Text>
-        {isError ? (
-          <Pressable accessibilityRole="button" onPress={() => void refetch()} style={styles.retry}>
-            <Text style={styles.action}>Retry</Text>
-          </Pressable>
-        ) : (
-          <Text style={styles.description}>Go back to browse other products.</Text>
-        )}
-      </View>
+      <SafeAreaView style={styles.screen} edges={['left', 'right', 'bottom']}>
+        <ScreenState
+          title={isError ? 'Couldn’t load this product.' : 'Product unavailable'}
+          error
+          hint={isError ? undefined : 'Go back to browse other products.'}
+          action={isError ? { label: 'Retry', onPress: () => void refetch() } : undefined}
+        />
+      </SafeAreaView>
     );
   }
 
@@ -92,40 +89,24 @@ export function ProductDetailScreen({ route }: Props) {
 
 const styles = StyleSheet.create({
   footer: {
-    paddingHorizontal: 24,
-    paddingVertical: 10,
+    paddingHorizontal: spacing.xxl,
+    paddingVertical: spacing.md,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
   },
   screen: { flex: 1, backgroundColor: colors.surface },
-  content: { paddingHorizontal: 24, paddingBottom: 32, gap: 24 },
-  image: { height: 270, padding: 16 },
-  info: { gap: 10 },
-  category: {
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 1.2,
-    color: colors.muted,
-    textTransform: 'uppercase',
+  content: { paddingHorizontal: spacing.xxl, paddingBottom: spacing.xxxl, gap: spacing.xxl },
+  image: { height: 270, padding: spacing.lg },
+  info: { gap: spacing.md },
+  category: { ...typography.caption, color: colors.muted },
+  title: { color: colors.text, ...typography.title },
+  price: { color: colors.primary, ...typography.price },
+  details: {
+    gap: spacing.md,
+    paddingTop: spacing.xl,
+    borderTopWidth: 1,
+    borderColor: colors.border,
   },
-  title: { color: colors.text, fontWeight: '700', fontSize: 24, lineHeight: 31 },
-  price: { color: colors.primary, fontWeight: '700', fontSize: 26 },
-  details: { gap: 10, paddingTop: 20, borderTopWidth: 1, borderColor: colors.border },
-  section: { fontSize: 18, fontWeight: '700', color: colors.text },
-  description: { fontSize: 16, lineHeight: 25, color: colors.muted },
-  center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
-    gap: 14,
-    backgroundColor: colors.surface,
-  },
-  retry: {
-    paddingVertical: 14,
-    paddingHorizontal: 28,
-    backgroundColor: colors.primary,
-    borderRadius: 12,
-  },
-  action: { color: colors.surface, fontWeight: '600', fontSize: 16 },
+  section: { ...typography.section, color: colors.text },
+  description: { ...typography.body, color: colors.muted },
 });

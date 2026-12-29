@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { useFavoritesStore } from '@/src/features/favorites/store/useFavoritesStore';
-import { colors } from '@/src/theme';
+import { colors, minTouchTarget, radius, spacing, typography } from '@/src/theme';
 import type { Product } from '@/src/types/product';
 
 type Props = { product: Product; compact?: boolean };
@@ -23,7 +23,11 @@ export function FavoriteButton({ product, compact = false }: Props) {
         (pressed || !ready) && styles.pressed,
       ]}
     >
-      <Text style={[styles.icon, compact && { color: saved ? colors.favorite : colors.muted }]}>
+      <Text
+        accessible={false}
+        allowFontScaling={false}
+        style={[styles.icon, compact && { color: saved ? colors.favorite : colors.muted }]}
+      >
         {saved ? '♥' : '♡'}
       </Text>
       {!compact && <Text style={styles.label}>{label}</Text>}
@@ -32,17 +36,28 @@ export function FavoriteButton({ product, compact = false }: Props) {
 }
 
 const styles = StyleSheet.create({
-  compact: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  full: {
-    flexDirection: 'row',
-    gap: 10,
+  compact: {
+    width: minTouchTarget,
+    height: minTouchTarget,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 12,
+  },
+  full: {
+    minHeight: minTouchTarget,
+    flexDirection: 'row',
+    gap: spacing.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.md,
     backgroundColor: colors.primary,
-    borderRadius: 14,
+    borderRadius: radius.md,
   },
   icon: { fontSize: 26, lineHeight: 30, color: colors.surface },
-  label: { fontSize: 16, fontWeight: '600', color: colors.surface, flexShrink: 1 },
+  label: {
+    textAlign: 'center',
+    ...typography.label,
+    color: colors.surface,
+    flexShrink: 1,
+  },
   pressed: { opacity: 0.65 },
 });

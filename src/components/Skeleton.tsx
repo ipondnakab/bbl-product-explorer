@@ -8,7 +8,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { colors } from '@/src/theme';
+import { colors, radius } from '@/src/theme';
 
 export function Skeleton({ label, children }: PropsWithChildren<{ label: string }>) {
   const opacity = useAnimatedValue(1);
@@ -66,5 +66,5 @@ export function SkeletonBlock({ width, height }: Pick<ViewStyle, 'width' | 'heig
 
 const styles = StyleSheet.create({
   container: { flex: 1, overflow: 'hidden' },
-  block: { backgroundColor: colors.border, borderRadius: 8 },
+  block: { backgroundColor: colors.border, borderRadius: radius.sm },
 });

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
-import { colors } from '@/src/theme';
+import { colors, radius } from '@/src/theme';
 
 export function ProductImage({ uri, title }: { uri: string; title: string }) {
   const [failedUri, setFailedUri] = useState<string>();
@@ -30,7 +30,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.background,
-    borderRadius: 10,
+    borderRadius: radius.sm,
   },
   label: { color: colors.muted, fontSize: 13 },
 });

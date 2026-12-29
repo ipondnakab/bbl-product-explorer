@@ -81,3 +81,16 @@ it('opens the selected product from the cached list without a second request', a
   expect(screen.getByLabelText(cap.title)).toHaveProp('source', { uri: cap.image });
   expect(request).toHaveBeenCalledTimes(1);
 });
+
+it('supports pull-to-refresh on empty and populated lists without a Refresh button', async () => {
+  request.mockResolvedValueOnce([]).mockResolvedValueOnce([bag]).mockResolvedValueOnce([]);
+  render(<App />);
+  expect(await screen.findByText('Pull down to refresh.')).toBeVisible();
+  expect(screen.queryByRole('button', { name: /refresh/i })).toBeNull();
+  fireEvent(screen.getByLabelText('Product list'), 'refresh');
+  expect(await screen.findByText(bag.title)).toBeVisible();
+  expect(screen.queryByRole('button', { name: /refresh/i })).toBeNull();
+  fireEvent(screen.getByLabelText('Product list'), 'refresh');
+  expect(await screen.findByText('No products available.')).toBeVisible();
+  expect(request).toHaveBeenCalledTimes(3);
+});

@@ -91,3 +91,13 @@ it('uses current prices and keeps saved products accessible after a catalog remo
   fireEvent.press(await screen.findByText(bag.title));
   expect(await screen.findByText(bag.description)).toBeVisible();
 });
+
+it('returns to the catalog from empty Favorites and exposes the saved count', async () => {
+  request.mockResolvedValue([bag]);
+  render(<App />);
+  await screen.findByText(bag.title);
+  fireEvent.press(screen.getByText('Favorites'));
+  fireEvent.press(await screen.findByRole('button', { name: 'Browse Products' }));
+  fireEvent.press(await screen.findByLabelText('Add to Favorites: Tote'));
+  expect(await screen.findByLabelText('Favorites, 1 saved')).toBeVisible();
+});

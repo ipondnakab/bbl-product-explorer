@@ -1,9 +1,9 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { FavoriteButton } from '@/src/features/favorites/components/FavoriteButton';
 import { SkeletonBlock } from '@/src/components/Skeleton';
 import { ProductImage } from '@/src/features/products/components/ProductImage';
-import { colors } from '@/src/theme';
+import { colors, radius, spacing, typography } from '@/src/theme';
 import type { Product } from '@/src/types/product';
 
 export function ProductCardSkeleton() {
@@ -28,6 +28,8 @@ type ProductCardProps = {
 };
 
 export function ProductCard({ product, onPress }: ProductCardProps) {
+  const { width, fontScale } = useWindowDimensions();
+  const stacked = fontScale >= 1.3 || width < 350;
   return (
     <View style={styles.card}>
       <Pressable
@@ -35,14 +37,14 @@ export function ProductCard({ product, onPress }: ProductCardProps) {
         accessibilityLabel={`${product.title}, ${product.category}, $${product.price.toFixed(2)}`}
         accessibilityHint="Opens product details"
         onPress={onPress}
-        style={({ pressed }) => [styles.body, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.body, stacked && styles.stacked, pressed && styles.pressed]}
       >
-        <View style={styles.thumbnail}>
+        <View style={stacked ? styles.largeThumbnail : styles.thumbnail}>
           <ProductImage uri={product.image} title={product.title} />
         </View>
-        <View style={styles.info}>
+        <View style={stacked ? styles.stackedInfo : styles.info}>
           <Text style={styles.category}>{product.category}</Text>
-          <Text style={styles.title} numberOfLines={3}>
+          <Text style={styles.title} numberOfLines={stacked ? undefined : 3}>
             {product.title}
           </Text>
           <Text style={styles.price}>${product.price.toFixed(2)}</Text>
@@ -56,24 +58,21 @@ export function ProductCard({ product, onPress }: ProductCardProps) {
 }
 
 const styles = StyleSheet.create({
+  stacked: { flexDirection: 'column', alignItems: 'stretch', gap: spacing.md },
+  largeThumbnail: { height: 145 },
   pressed: { opacity: 0.7 },
-  favorite: { position: 'absolute', right: 3, bottom: 2 },
-  body: { flexDirection: 'row', alignItems: 'center', gap: 18, padding: 16 },
+  favorite: { position: 'absolute', end: 3, bottom: 2 },
+  body: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, padding: spacing.lg },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: 18,
+    borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.border,
   },
   thumbnail: { width: '29%', aspectRatio: 1 },
-  info: { flex: 1, gap: 6, minHeight: 88, justifyContent: 'center' },
-  category: {
-    color: colors.muted,
-    textTransform: 'uppercase',
-    fontWeight: '600',
-    fontSize: 11,
-    letterSpacing: 1,
-  },
-  title: { color: colors.text, fontSize: 16, lineHeight: 21, fontWeight: '600' },
-  price: { paddingRight: 36, color: colors.primary, fontSize: 18, fontWeight: '700', marginTop: 3 },
+  stackedInfo: { gap: spacing.sm },
+  info: { flex: 1, gap: spacing.sm, minHeight: 88, justifyContent: 'center' },
+  category: { ...typography.caption, color: colors.muted },
+  title: { color: colors.text, ...typography.label },
+  price: { paddingEnd: 40, color: colors.primary, ...typography.section, marginTop: spacing.xs },
 });

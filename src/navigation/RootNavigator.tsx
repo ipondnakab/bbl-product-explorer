@@ -23,7 +23,11 @@ function HomeTabs() {
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.muted,
         tabBarIcon: ({ color, size }) => (
-          <Text style={{ color, fontSize: size, lineHeight: size + 2 }}>
+          <Text
+            accessible={false}
+            allowFontScaling={false}
+            style={{ color, fontSize: size, lineHeight: size + 2 }}
+          >
             {route.name === 'Products' ? '⊞' : '♡'}
           </Text>
         ),
@@ -34,6 +38,7 @@ function HomeTabs() {
         name="Favorites"
         component={FavoritesScreen}
         options={{
+          tabBarAccessibilityLabel: count ? `Favorites, ${count} saved` : 'Favorites',
           tabBarBadge: count || undefined,
           tabBarBadgeStyle: { backgroundColor: colors.favorite, color: colors.surface },
         }}
