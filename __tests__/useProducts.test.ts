@@ -47,3 +47,33 @@ it('keeps cached products after a failed refresh and replaces them on success', 
   expect(result.current.isSuccess).toBe(true);
   expect(request).toHaveBeenCalledTimes(3);
 });
+
+it('cancels an in-flight request when the last consumer unmounts', () => {
+  jest.useFakeTimers();
+  request.mockImplementationOnce(() => new Promise(() => {}));
+  const { unmount } = renderHook(useProducts, { wrapper: QueryProvider });
+  const [signal] = request.mock.calls[0];
+  expect(signal?.aborted).toBe(false);
+  unmount();
+  expect(signal?.aborted).toBe(true);
+});
+
+it('shares cached data with a disabled observer without fetching a stale catalog', async () => {
+  jest.useFakeTimers();
+  request.mockResolvedValue([]);
+  const { result, rerender } = renderHook((enabled: boolean) => useProducts({ enabled }), {
+    initialProps: false,
+    wrapper: QueryProvider,
+  });
+  expect(request).not.toHaveBeenCalled();
+  rerender(true);
+  await waitFor(() => expect(result.current.data).toEqual([]));
+  rerender(false);
+  act(() => {
+    jest.advanceTimersByTime(61_000);
+  });
+  expect(result.current.data).toEqual([]);
+  expect(request).toHaveBeenCalledTimes(1);
+  rerender(true);
+  await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+});
